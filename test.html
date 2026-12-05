@@ -964,7 +964,7 @@ function levelDef(n){
 const curLevel=()=>Math.max(1,S.lvls[S.shelf]||1);
 
 /* ---------- game state ---------- */
-let grid, tray=[null,null,null], score=0, combo=0, continueUsed=false, rerolls=2, over=false, trayBorn=0, busy=false, LV=null;
+let grid, tray=[null,null,null,null], score=0, combo=0, continueUsed=false, rerolls=2, over=false, trayBorn=0, busy=false, LV=null;
 const clearing=[]; // {item,x,y,w,h,t0}
 function newGrid(){ return Array.from({length:ROWS},()=>Array(COLS).fill(null)); }
 function pickItem(used){
@@ -1022,7 +1022,7 @@ function startLevel(n){
   for(let i=spots.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [spots[i],spots[j]]=[spots[j],spots[i]]; }
   let placed=0; for(const [r,c] of spots){ if(placed>=def.start) break; for(let t=0;t<15;t++){ grid[r][c]=makeBlock(); if(!findGroups(grid).length) break; grid[r][c]=null; } if(grid[r][c]) placed++; }
   score=0; combo=0; continueUsed=false; rerolls=2; over=false; busy=false; clearing.length=0;
-  tray=[makeBlock(),makeBlock(),makeBlock()]; trayBorn=performance.now();
+  tray=[makeBlock(),makeBlock(),makeBlock(),makeBlock()]; trayBorn=performance.now();
   renderOrder(); showLevelCard(); updateHud(); updateReroll(); mood('happy');
   say(`${CUSTOMERS[(n-1)%CUSTOMERS.length]} placed an order!`);
 }
@@ -1116,7 +1116,7 @@ function drawBlk(b,x,y,s,o={}){
   }
 }
 function pieceRect(r,c,p){ const s=cell, m=s*.035, u=(s-2*m)/2; return {x:BP+c*s+m+p.x*u, y:BP+r*s+m+p.y*u, w:p.w*u, h:p.h*u}; }
-function trayRects(){ const ty=trayY+cell*.05, th=H-ty-2, ts=Math.min(cell*1.02,th*.82,W/3*.8); return [0,1,2].map(i=>({x:W*(i+.5)/3-ts/2,y:ty+th/2-ts/2,s:ts})); }
+function trayRects(){ const ty=trayY+cell*.05, th=H-ty-2, ts=Math.min(cell*1.02,th*.82,W/4*.84); return [0,1,2,3].map(i=>({x:W*(i+.5)/4-ts/2,y:ty+th/2-ts/2,s:ts})); }
 let _rim=null;
 function cookieRim(w,h,R,t){ const d=Math.min(window.devicePixelRatio||1,2), key=w+'x'+h+'x'+d+'x'+t; if(_rim&&_rim.key===key) return _rim.c;
   const c=document.createElement('canvas'); c.width=Math.round(w*d); c.height=Math.round(h*d); const g=c.getContext('2d'); g.scale(d,d);
@@ -1164,7 +1164,7 @@ let drag=null; // {i,x,y,lift,row,col,valid}
 function canvasPos(e){ const b=cv.getBoundingClientRect(); return {x:e.clientX-b.left,y:e.clientY-b.top}; }
 cv.addEventListener('pointerdown',e=>{
   if(!LV||LV.state!=='play'||busy) return; const {x,y}=canvasPos(e); if(y<trayY) return;
-  const i=Math.max(0,Math.min(2,Math.floor(x/(W/3)))); if(!tray[i]) return;
+  const i=Math.max(0,Math.min(3,Math.floor(x/(W/4)))); if(!tray[i]) return;
   drag={i,x,y,lift:e.pointerType==='mouse'?cell*.15:cell*.95,valid:false,row:0,col:0}; pvKey=''; cv.setPointerCapture(e.pointerId); SFX.pick(); moveDrag(x,y); e.preventDefault();
 });
 cv.addEventListener('pointermove',e=>{ if(!drag) return; const {x,y}=canvasPos(e); moveDrag(x,y); });
@@ -1351,7 +1351,7 @@ function startNext(){
   const canInter=S.runs>3 && Date.now()-S.lastInter>INTER_GAP;
   if(canInter){ S.lastInter=Date.now(); showAd('inter',newRun); } else newRun();
 }
-$('rerollBtn').onclick=()=>{ if(rerolls<=0||!LV||LV.state!=='play'||busy) return; showAd('rew',()=>{ rerolls--; tray=[makeBlock(),makeBlock(),makeBlock()]; trayBorn=performance.now(); updateReroll(); say('Fresh batch!'); mood('happy'); }); };
+$('rerollBtn').onclick=()=>{ if(rerolls<=0||!LV||LV.state!=='play'||busy) return; showAd('rew',()=>{ rerolls--; tray=[makeBlock(),makeBlock(),makeBlock(),makeBlock()]; trayBorn=performance.now(); updateReroll(); say('Fresh batch!'); mood('happy'); }); };
 
 /* ---------- offline earnings ---------- */
 function offlineModal(ms,simulated){
