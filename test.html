@@ -304,6 +304,20 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
 .lc-timer[aria-pressed="true"] .tog-dot{background:#3DDC97}
 .lc-timer[aria-pressed="true"] .tog-dot::after{left:21px}
 .scores .best.hurry{color:#E5484D;font-weight:800}
+
+.station.cab .cab-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.08)}
+.station.cab.locked .cab-ic{filter:grayscale(.7);opacity:.7}
+.station.cab .buy-btn{white-space:nowrap;padding-inline:12px}
+.station.cab.cur{outline:2px solid var(--mango);outline-offset:-2px}
+.station.cab .buy{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.station.cab .buy-btn svg{width:14px;height:14px;vertical-align:-2px}
+.lc-cabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.lc-cab{background:#FFE9CC;color:#3B2550;border-radius:99px;padding:6px 12px;font-family:var(--font-display);font-size:.9rem}
+.lc-cab.on{background:#3B2550;color:#FFF4E8}
+.station.cab{grid-template-columns:48px 1fr}
+.station.cab .buy{grid-column:1/-1;flex-direction:row;justify-content:flex-end;flex-wrap:wrap}
+.station.cab .buy-btn{flex:0 0 auto}
+.lc-cab{padding:6px 10px;font-size:.85rem}
 </style>
 
 <div class="title" id="title">
@@ -355,7 +369,7 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
         </g>
       </svg>
       <div class="bubble" id="bubble">Let's bake!</div>
-      <div class="scores"><div class="lbl">Level</div><div class="val" id="score">0</div><div class="best" id="best">Best 0</div></div>
+      <div class="scores"><div class="lbl" id="lvlLbl">Sweet level</div><div class="val" id="score">0</div><div class="best" id="best">Best 0</div></div>
     </div>
     <div class="order-bar" id="orderBar"></div>
     <div class="board-wrap" id="boardWrap">
@@ -372,7 +386,7 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
     <div class="scene" id="scene">
       <canvas id="shop" aria-label="Your bakery. Drag to look around, pinch to zoom, tap a station to build or upgrade it."></canvas>
       <button class="goal-chip" id="goalChip"><span class="gc-name" id="goalChipName">Corner Bakery</span><span class="gc-txt" id="goalChipTxt">Goals 0/4</span></button>
-      <div class="fabs"><button class="fab ev" data-open="event" id="fab-event" hidden><span class="ic"><img id="evFabImg" alt=""></span><span id="evFabTxt">Christmas</span><i class=dot id=evDot hidden></i></button><button class="fab" data-open="build" id="fab-build"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8A4B1F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l4 4"/><path d="M3 21l9-9"/><path d="M13 3l8 8-3 3-8-8z" fill="#FFB547"/></svg></span><span>Build</span><i class=dot id=buildDot hidden></i></button><button class="fab" data-open="staff" id="fab-staff"><i class=dot id=staffDot hidden></i><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8A4B1F" stroke-width="2" stroke-linecap="round"><path d="M7 8a5 5 0 0 1 10 0" fill="#fff"/><circle cx="9" cy="6" r="2.6" fill="#fff"/><circle cx="15" cy="6" r="2.6" fill="#fff"/><circle cx="12" cy="11.5" r="3.2" fill="#F3C49A"/><path d="M5.5 21c.6-4 3.2-6 6.5-6s5.9 2 6.5 6" fill="#FFB547"/></svg></span><span>Staff</span></button><button class="fab" data-open="rewards" id="fab-rewards"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8A4B1F" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="2" fill="#FF8FA3"/><rect x="2.5" y="6.5" width="19" height="4" rx="1.5" fill="#FF5A7A"/><path d="M12 6.5V20"/><path d="M12 6.5c-1.5-3-5-3.5-5-1.2C7 7 10 6.5 12 6.5zM12 6.5c1.5-3 5-3.5 5-1.2C17 7 14 6.5 12 6.5z" fill="#FFE15A"/></svg></span><span>Rewards</span></button><button class="fab" data-open="decor" id="fab-decor"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8A4B1F" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2" fill="#FF8FA3"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#3DDC97"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#4D8BFF"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#FFE15A"/></svg></span><span>Skins</span></button></div>
+      <div class="fabs"><button class="fab" data-open="cabinets" id="fab-cabinets"><span class="ic" style="font-size:26px;line-height:1">&#127856;</span><span>Cabinets</span></button><button class="fab ev" data-open="event" id="fab-event" hidden><span class="ic"><img id="evFabImg" alt=""></span><span id="evFabTxt">Christmas</span><i class=dot id=evDot hidden></i></button><button class="fab" data-open="build" id="fab-build"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8A4B1F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l4 4"/><path d="M3 21l9-9"/><path d="M13 3l8 8-3 3-8-8z" fill="#FFB547"/></svg></span><span>Build</span><i class=dot id=buildDot hidden></i></button><button class="fab" data-open="staff" id="fab-staff"><i class=dot id=staffDot hidden></i><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8A4B1F" stroke-width="2" stroke-linecap="round"><path d="M7 8a5 5 0 0 1 10 0" fill="#fff"/><circle cx="9" cy="6" r="2.6" fill="#fff"/><circle cx="15" cy="6" r="2.6" fill="#fff"/><circle cx="12" cy="11.5" r="3.2" fill="#F3C49A"/><path d="M5.5 21c.6-4 3.2-6 6.5-6s5.9 2 6.5 6" fill="#FFB547"/></svg></span><span>Staff</span></button><button class="fab" data-open="rewards" id="fab-rewards"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8A4B1F" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="2" fill="#FF8FA3"/><rect x="2.5" y="6.5" width="19" height="4" rx="1.5" fill="#FF5A7A"/><path d="M12 6.5V20"/><path d="M12 6.5c-1.5-3-5-3.5-5-1.2C7 7 10 6.5 12 6.5zM12 6.5c1.5-3 5-3.5 5-1.2C17 7 14 6.5 12 6.5z" fill="#FFE15A"/></svg></span><span>Rewards</span></button><button class="fab" data-open="decor" id="fab-decor"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8A4B1F" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2" fill="#FF8FA3"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#3DDC97"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#4D8BFF"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#FFE15A"/></svg></span><span>Skins</span></button></div>
       <button class="mascot-fab" id="mascotFab"><img id="mascotFabImg" alt=""><span id="mascotFabTxt">Mascot</span></button>
       <div class="sel-wrap" id="selWrap">
       <div class="empty-banner" id="emptyBanner" hidden><span id="needTxt">You need more stars. Fill orders in the puzzle to earn them.</span><button id="bakeNow">Play puzzle</button></div>
@@ -388,6 +402,7 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
     <section class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
       <header class="sheet-head"><h2 id="sheetTitle">Build</h2><button class="icon-btn" id="sheetClose" aria-label="Close">&times;</button></header>
       <div class="sheet-body bakery">
+        <div class="panel" data-panel="cabinets" hidden><p class="sub">Each cabinet has its own treats, its own levels and earns its own coins. Tap one to bake for it.</p><div class="blist" id="cabList"></div></div>
         <div class="panel" data-panel="build" hidden><p class="sub">Tap a spot to see it in your shop.</p><div class="blist" id="buildList"></div></div>
         <div class="panel" data-panel="goals" hidden><div class="shop-head"><span class="nm" id="shopName">Corner Bakery</span><span class="chip" id="shopMult">Shop 1 of 2</span></div>
       <h2 id="goalsTitle">Shop goals</h2>
@@ -851,7 +866,9 @@ mood('idle',0);
    When the same treat touches across neighbouring blocks, all touching copies pop. What is left in a
    block grows to fill the space, which can set off a chain. Popped treats fill the customer's order. */
 const COLS=5, ROWS=6;
-const ITEMS=[
+/* boards and display cabinets: every board (sweet, savoury, ice cream) can be played from the start, each with its own run of levels.
+   The matching display cabinet in the bakery is bought with coins and stars; owned cabinets earn coins and can be upgraded. */
+const SWEET=[
   {id:'strawberry',name:'strawberry cake',art:'strawberry cake',ci:0},
   {id:'doughnut',name:'doughnut',art:'doughnut',ci:3},
   {id:'cookie',name:'choc chip cookie',art:'choc chip cookie',ci:1},
@@ -864,11 +881,51 @@ const ITEMS=[
   {id:'lemon',name:'lemon cupcake',art:'lemon cupcake',ci:5},
   {id:'pretzel',name:'pretzel',art:'pretzel',ci:1},
   {id:'gingerbread',name:'gingerbread house',art:'ginger biscuit',ci:1}];
-const IX=Object.fromEntries(ITEMS.map((t,i)=>[t.id,i]));
+/* savoury and ice cream use stand-in tiles (emoji on a coloured block) until their art is ready; add art:'<name>' to use real tiles */
+const SAVOURY=[
+  {id:'burger',name:'burger',emoji:'\u{1F354}',bg:'#F2A65A',ci:1},
+  {id:'pizza',name:'pizza slice',emoji:'\u{1F355}',bg:'#E8564A',ci:0},
+  {id:'hotdog',name:'hot dog',emoji:'\u{1F32D}',bg:'#F7D154',ci:5},
+  {id:'sandwich',name:'sandwich',emoji:'\u{1F96A}',bg:'#8FD16A',ci:2},
+  {id:'croissant',name:'croissant',emoji:'\u{1F950}',bg:'#C98A4B',ci:1},
+  {id:'pie',name:'chicken pie',emoji:'\u{1F967}',bg:'#B57EDC',ci:4},
+  {id:'sausageroll',name:'sausage roll',emoji:'\u{1F956}',bg:'#6FB7E8',ci:3},
+  {id:'samoosa',name:'samoosa',emoji:'\u{1F95F}',bg:'#FF8FA3',ci:0},
+  {id:'toastie',name:'cheese toastie',emoji:'\u{1F9C0}',bg:'#5FD3B5',ci:2},
+  {id:'taco',name:'taco',emoji:'\u{1F32E}',bg:'#A3A0FF',ci:4}];
+const ICECREAM=[
+  {id:'cone',name:'ice cream cone',emoji:'\u{1F366}',bg:'#FFB3C7',ci:0},
+  {id:'sundae',name:'sundae',emoji:'\u{1F368}',bg:'#8EC5FF',ci:3},
+  {id:'slushie',name:'slushie',emoji:'\u{1F367}',bg:'#7EE0C3',ci:2},
+  {id:'milkshake',name:'milkshake',emoji:'\u{1F964}',bg:'#FF8A7A',ci:0},
+  {id:'mochi',name:'mochi',emoji:'\u{1F361}',bg:'#C9A7FF',ci:4},
+  {id:'chocice',name:'choc ice',emoji:'\u{1F36B}',bg:'#B07A55',ci:1},
+  {id:'lolly',name:'ice lolly',emoji:'\u{1F36D}',bg:'#FFE07A',ci:5},
+  {id:'sorbet',name:'lemon sorbet',emoji:'\u{1F34B}',bg:'#D7F26B',ci:5},
+  {id:'icecake',name:'ice cream cake',emoji:'\u{1F382}',bg:'#FF9ED8',ci:0},
+  {id:'waffle',name:'waffle cone',emoji:'\u{1F9C7}',bg:'#F0B86A',ci:1}];
+const SHELVES=[
+  {id:'sweet',name:'Sweet cabinet',short:'Sweet',items:SWEET,rate:.3,cost:250,upg:'Glass display',icon:'\u{1F370}'},
+  {id:'savoury',name:'Savoury cabinet',short:'Savoury',items:SAVOURY,rate:1,cost:1200,upg:'Food warmer',icon:'\u{1F354}',buy:{coins:1500,stars:15,level:10}},
+  {id:'icecream',name:'Ice cream cabinet',short:'Ice cream',items:ICECREAM,rate:3,cost:5000,upg:'Freezer',icon:'\u{1F366}',buy:{coins:6000,stars:40,level:20}}];
+S.lvls=S.lvls||{sweet:S.lvl||1}; S.cab=S.cab||{sweet:1}; if(!SHELVES.some(c=>c.id===S.shelf)) S.shelf='sweet';
+const CAB=()=>SHELVES.find(c=>c.id===S.shelf)||SHELVES[0];
+const cabOwned=c=>(S.cab[c.id]||0)>=1;
+const levelsDone=id=>(S.lvls[id]||1)-1;
+const playerLevel=()=>SHELVES.reduce((a,c)=>a+levelsDone(c.id),0); // levels finished on all boards together
+const cabReady=c=>!c.buy||playerLevel()>=c.buy.level;
+const cabRate=()=>SHELVES.filter(cabOwned).reduce((a,c)=>a+c.rate*S.cab[c.id]*(1+.05*levelsDone(c.id)),0)*shopMult();
+const cabCost=c=>Math.ceil(c.cost*Math.pow(1.7,(S.cab[c.id]||1)-1));
 const DSRC=window.BB_DESSERTS||{};
-const DART=ITEMS.map(t=>{ const src=DSRC[t.art]||{}, o={}; for(const k of ['full','wide','tall']) if(src[k]){ const im=new Image(); im.src=src[k]; o[k]=im; } return o; });
 const artOk=im=>!!(im&&im.complete&&im.naturalWidth);
-const itemImg=i=>(DSRC[ITEMS[i].art]||{}).full||'';
+const ARTCACHE={};
+function artFor(t){ if(ARTCACHE[t.id]) return ARTCACHE[t.id]; const src=(t.art&&DSRC[t.art])||{}, o={}; for(const k of ['full','wide','tall']) if(src[k]){ const im=new Image(); im.src=src[k]; o[k]=im; } return ARTCACHE[t.id]=o; }
+let ITEMS, IX, DART;
+function setShelf(id){ S.shelf=id; ITEMS=CAB().items; IX=Object.fromEntries(ITEMS.map((t,i)=>[t.id,i])); DART=ITEMS.map(artFor); }
+setShelf(S.shelf);
+const IMGURL={};
+function itemImg(i){ const t=ITEMS[i]; if(t.art&&DSRC[t.art]&&DSRC[t.art].full) return DSRC[t.art].full; if(IMGURL[t.id]) return IMGURL[t.id];
+  const c=document.createElement('canvas'); c.width=c.height=96; drawPieceArt(c.getContext('2d'),i,0,0,96,96); return IMGURL[t.id]=c.toDataURL(); }
 /* block layouts on the 2x2 grid: [x,y,w,h] per piece; w = how often it is dealt */
 const LAYOUTS=[
   {w:3,p:[[0,0,2,2]]},
@@ -892,14 +949,19 @@ const LEVELS=[
   {pool:['applepie','doughnut','macaron','gingerbread','chococake','meringue'],order:{applepie:12,macaron:10,gingerbread:8},start:7,time:210},
   {pool:['pancakes','pretzel','cheesecake','lemon','strawberry','doughnut'],order:{pancakes:12,pretzel:12,cheesecake:12},start:7,time:240}];
 const CUSTOMERS=['Mrs Peach','Tom from next door','The school bake sale','Grandpa Joe','Lily','The book club','Chef Marco','Aunt Rosie','The office party','Mr Crumb','The football team','Nana Bea'];
-function levelDef(n){
+function baseDef(n){
   if(n<=LEVELS.length) return LEVELS[n-1];
   let sd=n*7919+13; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const ids=ITEMS.map(t=>t.id); for(let i=ids.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+  const ids=SWEET.map(t=>t.id); for(let i=ids.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
   const pool=ids.slice(0,6), c=Math.min(20,8+Math.floor(n/2)), order={}; pool.slice(0,3).forEach(id=>order[id]=c);
   return {pool,order,start:7,time:Math.min(300,200+n*4)};
 }
-const curLevel=()=>Math.max(1,S.lvl||1);
+function levelDef(n){
+  const d=baseDef(n); if(S.shelf==='sweet') return d; const it=ITEMS, used=new Map();
+  const mapId=id=>{ if(used.has(id)) return used.get(id); let k=Math.max(0,SWEET.findIndex(x=>x.id===id))%it.length; const taken=new Set(used.values()); while(taken.has(it[k].id)) k=(k+1)%it.length; used.set(id,it[k].id); return it[k].id; };
+  return {pool:d.pool.map(mapId),order:Object.fromEntries(Object.entries(d.order).map(([k,v])=>[mapId(k),v])),start:d.start,time:d.time};
+}
+const curLevel=()=>Math.max(1,S.lvls[S.shelf]||1);
 
 /* ---------- game state ---------- */
 let grid, tray=[null,null,null], score=0, combo=0, continueUsed=false, rerolls=2, over=false, trayBorn=0, busy=false, LV=null;
@@ -966,13 +1028,24 @@ function startLevel(n){
 }
 function showLevelCard(){
   const el=$('lvlCard'), d=LV.def, who=CUSTOMERS[(LV.n-1)%CUSTOMERS.length];
-  el.innerHTML=`<div class="lc"><div class="lc-k">Level ${LV.n}</div><h3>${who} would like</h3><div class="lc-order">${orderChips()}</div>
+  el.innerHTML=`<div class="lc"><div class="lc-k">${CAB().name} &middot; Level ${LV.n}</div><h3>${who} would like</h3><div class="lc-order">${orderChips()}</div>
     <p class="lc-tip">Drop treats on the board. When the same treats touch, they pop and go into the order.</p>
     <button class="lc-timer" id="lcTimer" aria-pressed="${!!S.timerMode}"><span class="tog-dot"></span><span><b>Timer mode</b><br><small>${fmtClock(d.time*1000)} to finish. Earns 1.5&times; coins plus a bonus for time left.</small></span></button>
-    <button class="btn primary" id="lcGo">Start baking</button></div>`;
+    <button class="btn primary" id="lcGo">Start baking</button><div class="lc-cabs">${SHELVES.map(c=>`<button class="lc-cab${c.id===S.shelf?' on':''}" data-cab="${c.id}">${c.icon} ${c.short}</button>`).join('')}</div></div>`;
+  el.querySelectorAll('[data-cab]').forEach(b=>b.onclick=()=>{ if(b.dataset.cab!==S.shelf) switchShelf(b.dataset.cab,true); });
   el.hidden=false;
   $('lcTimer').onclick=()=>{ S.timerMode=!S.timerMode; save(); $('lcTimer').setAttribute('aria-pressed',S.timerMode); LV.timed=S.timerMode; LV.left=LV.limit; SFX.pick(); updateHud(); };
   $('lcGo').onclick=()=>{ audio(); el.hidden=true; LV.state='play'; SFX.pick(); updateHud(); say(LV.timed?'Quick, the clock is ticking!':"Let's bake!"); };
+}
+
+function switchShelf(id,stay){ const c=SHELVES.find(x=>x.id===id); if(!c) return; drag=null; setShelf(id); save(); startLevel(curLevel()); if(!stay) showTab('play'); SFX.pick(); }
+let cabKey='';
+function renderCabinets(){ if(openPanel!=='cabinets') return; const key=JSON.stringify([S.cab,S.lvls,S.shelf,Math.floor(S.coins),Math.floor(S.stars)]); const pl=playerLevel(); if(key===cabKey) return; cabKey=key;
+  $('cabList').innerHTML=SHELVES.map(c=>{ const own=cabOwned(c), lv=S.cab[c.id]||0;
+    const cost=own?cabCost(c):c.buy.coins, st=own?1+lv:c.buy.stars, earn=c.rate*Math.max(1,lv)*(1+.05*levelsDone(c.id))*shopMult();
+    const ready=cabReady(c); const sub=own?`${c.upg} level ${lv} &middot; earns ${fmtRate(earn)} coins/sec`:ready?`Buy it to earn ${fmtRate(earn)} coins/sec`:`Finish ${c.buy.level} levels to buy it (${pl}/${c.buy.level}, any board)`;
+    return `<div class="station cab${own?'':' locked'}${c.id===S.shelf?' cur':''}"><div class="cab-ic">${c.icon}</div><div class="info"><div class="nm">${c.name}${c.id===S.shelf?' <span class="chip">Playing</span>':''}</div><div class="ds">Board level ${S.lvls[c.id]||1} &middot; ${c.items.slice(0,3).map(x=>x.name).join(', ')}...</div><div class="lv">${sub}</div></div>
+      <div class="buy"><button class="buy-btn" data-play="${c.id}">Play</button>${own||ready?`<button class="buy-btn" data-${own?'up':'own'}="${c.id}" ${S.coins<cost||S.stars<st?'disabled':''}>${own?'Upgrade':'Buy'} ${COIN}${fmt(cost)} ${STAR_ICON}${st}</button>`:'<button class="buy-btn" disabled>&#128274; Locked</button>'}</div></div>`; }).join('');
 }
 
 /* ---------- canvas layout ---------- */
@@ -1021,7 +1094,13 @@ function drawPieceArt(g,item,x,y,w,h,alpha=1){
   let im, rot=false; const r=w/h;
   if(r>.8&&r<1.25) im=A.full; else if(r>=1.25) im=A.wide; else if(artOk(A.tall)) im=A.tall; else { im=A.wide; rot=true; }
   g.save(); g.globalAlpha=alpha;
-  if(!artOk(im)){ rr(g,x,y,w,h,Math.min(w,h)*.22); g.fillStyle=PAL[ITEMS[item].ci].base; g.fill(); g.restore(); return; }
+  if(!artOk(im)){ const t=ITEMS[item], bg=t.bg||'#FFB547', m=Math.min(w,h);
+    rr(g,x,y,w,h,m*.24); const gr=g.createLinearGradient(0,y,0,y+h); gr.addColorStop(0,mix(bg,'#ffffff',.45)); gr.addColorStop(1,bg); g.fillStyle=gr; g.fill();
+    g.lineWidth=Math.max(1.5,m*.045); g.strokeStyle=mix(bg,'#1E1530',.35); g.stroke();
+    rr(g,x+m*.1,y+m*.07,w-m*.2,m*.22,m*.11); g.fillStyle='rgba(255,255,255,.35)'; g.fill();
+    if(t.emoji){ const fs=m*.62; g.font=`${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign='center'; g.textBaseline='middle';
+      const two=w>h*1.6||h>w*1.6; if(two){ const dx=w>h?w/4:0, dy=h>w?h/4:0; g.fillText(t.emoji,x+w/2-dx,y+h/2-dy+fs*.04); g.fillText(t.emoji,x+w/2+dx,y+h/2+dy+fs*.04); } else g.fillText(t.emoji,x+w/2,y+h/2+fs*.04); }
+    g.restore(); return; }
   if(rot){ g.translate(x+w/2,y+h/2); g.rotate(-Math.PI/2); g.drawImage(im,-h/2,-w/2,h,w); } else g.drawImage(im,x,y,w,h);
   g.restore();
 }
@@ -1179,7 +1258,7 @@ const MASCOT_MS=5*60*1000, MASCOT_DAILY=6;
 const mascotOn=()=>Date.now()<S.mascotUntil;
 const outletRate=()=>(S.outlets||[]).reduce((a,o)=>a+o.rate,0);
 const staffMult=()=>1+.08*(S.waiters||0)+(S.manager?.15:0);
-const rate=()=>baseRate()*staffMult()*(rushOn()?2:1)*(mascotOn()?1.5:1)*cheerMult()+outletRate();
+const rate=()=>(baseRate()*staffMult()+cabRate())*(rushOn()?2:1)*(mascotOn()?1.5:1)*cheerMult()+outletRate();
 const slotOpen=s=>s.area===0||S.expanded;
 const STAR_BASE={oven1:1,coffee1:2,display1:3,table1:3,mixer1:5,table2:5,fridge1:7,oven2:10,coffee2:12,table3:10,fridge2:15,table4:12};
 
@@ -1205,7 +1284,7 @@ function skipBuild(){ if(!S.building) return; showAd('rew',()=>{ S.building.unti
 function updateHud(){
   syncEvent(); renderEventUI();
   $('coinAmt').textContent=fmt(S.coins); const r=rate(); $('coinRate').textContent=`${fmtRate(r)} / sec`; $('shelfAmt').textContent=Math.floor(S.stars); const eb=$('emptyBanner'); if(eb){ eb.hidden=!(needStars>0); if(needStars>0) $('needTxt').textContent=`You need ${Math.ceil(needStars)} more star${Math.ceil(needStars)>1?'s':''} for this. Fill orders in the puzzle to earn them.`; }
-  $('score').textContent=LV?LV.n:curLevel(); if(score>S.best) S.best=score; const bt=$('best'); bt.textContent=LV&&LV.timed?fmtClock(LV.left*1000):'No timer'; bt.classList.toggle('hurry',!!(LV&&LV.timed&&LV.left<15));
+  $('score').textContent=LV?LV.n:curLevel(); $('lvlLbl').textContent=CAB().short+' level'; if(score>S.best) S.best=score; const bt=$('best'); bt.textContent=LV&&LV.timed?fmtClock(LV.left*1000):'No timer'; bt.classList.toggle('hurry',!!(LV&&LV.timed&&LV.left<15));
   $('rushChip').hidden=!rushOn(); if(rushOn()) $('rushChip').textContent=`Rush ${fmtTime(S.rushUntil-Date.now())}`;
   updateMascotUI();
   const affordable=anyAffordable(); $('tabDot').hidden=!affordable||!$('bakeryView').hidden;
@@ -1235,9 +1314,9 @@ function showAd(kind,onReward,onCancel){
 }
 function levelWon(){
   if(!LV) return; LV.state='won'; const n=LV.n, secs=Math.ceil(LV.left);
-  const base=Math.max(60*n,Math.round((baseRate()*staffMult()+outletRate())*120));
+  const base=Math.max(60*n,Math.round((baseRate()*staffMult()+outletRate()+cabRate())*120));
   const coins=Math.round(base*(LV.timed?1.5:1)+(LV.timed?Math.round(secs*n*.6):0)), stars=3+Math.floor(n/2);
-  S.lvl=n+1; S.runs++; addStars(stars,true); if(S.ev&&EV) addCanes(3);
+  S.lvls[S.shelf]=n+1; S.runs++; addStars(stars,true); if(S.ev&&EV) addCanes(3);
   SFX.upgrade(); confetti(); mood('wow'); say('Order complete!'); save();
   modal(`<h3>Order complete!</h3><p>Level ${n} done${LV.timed?` with ${fmtClock(secs*1000)} to spare`:''}.</p><div class="big">+${fmt(coins)}</div><p>coins, plus ${stars} stars${LV.timed?'. Timer bonus included.':''}</p>
     <button class="btn good" id="lwAd"><span class="ad-tag">Ad</span> Double coins: +${fmt(coins*2)}</button><button class="btn primary" id="lwNext">Next level</button>`);
@@ -1276,7 +1355,7 @@ $('rerollBtn').onclick=()=>{ if(rerolls<=0||!LV||LV.state!=='play'||busy) return
 
 /* ---------- offline earnings ---------- */
 function offlineModal(ms,simulated){
-  const span=Math.min(ms,OFFLINE_CAP)/1000, earned=(baseRate()*staffMult()+outletRate())*span;
+  const span=Math.min(ms,OFFLINE_CAP)/1000, earned=(baseRate()*staffMult()+outletRate()+cabRate())*span;
   if(earned<1){ if(simulated) toast('Build something in your bakery first.'); return; }
 
   mood('sleepy',0); say('Zzz... the shop stayed open!');
@@ -1297,6 +1376,10 @@ function buildBakery(){
   SKINS.forEach(k=>{ $('skin-'+k.id).onclick=()=>{ if(!skinOpen(k)&&k.event&&!evOn(k.event)){ SFX.nope(); toast(`${k.name} blocks come back for ${k.event}`); return; } if(!skinOpen(k)&&k.ads){ showAd('rew',()=>{ S.skinAds=S.skinAds||{}; S.skinAds[k.id]=(S.skinAds[k.id]||0)+1; if(skinOpen(k)){ S.skin=k.id; toast(`${k.name} blocks unlocked!`); mood('wow'); } else toast(`${k.name}: ${S.skinAds[k.id]} of ${k.ads} videos watched`); renderBakery(); save(); }); return; } if(!skinOpen(k)){ SFX.nope(); toast(k.shop?'Finish your first shop to unlock':`Reach shop level ${k.need} to unlock`); return; } S.skin=k.id; SFX.pick(); renderBakery(); save(); }; });
   $('restockBtn').onclick=()=>{ if(S.daily.restock>=3) return; showAd('rew',()=>{ S.daily.restock++; addStars(3); say('Three shiny stars!'); mood('happy'); renderBakery(); updateHud(); save(); }); };
   $('bakeNow').onclick=()=>showTab('play');
+  $('cabList').onclick=e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return;
+    if(b.dataset.play){ closeSheet(); if(b.dataset.play===S.shelf) showTab('play'); else switchShelf(b.dataset.play); }
+    else if(b.dataset.up){ const c=SHELVES.find(x=>x.id===b.dataset.up); if(!spend(cabCost(c),1+S.cab[c.id])) return; S.cab[c.id]++; cabKey=''; afterBuy(`${c.upg} upgraded!`); }
+    else if(b.dataset.own){ const c=SHELVES.find(x=>x.id===b.dataset.own); if(cabOwned(c)||!cabReady(c)||!spend(c.buy.coins,c.buy.stars)) return; S.cab[c.id]=1; cabKey=''; confetti(); afterBuy(`New ${c.name.toLowerCase()}!`); } };
   $('rushBtn').onclick=()=>{ if(S.daily.rush>=4||rushOn()) return; showAd('rew',()=>{ S.daily.rush++; S.rushUntil=Date.now()+RUSH_MS; say('Rush hour! Ovens on full.'); mood('wow'); renderBakery(); updateHud(); save(); }); };
   document.querySelectorAll('.fab').forEach(b=>b.onclick=()=>openSheet(b.dataset.open)); $('evList').onclick=e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; if(b.dataset.gift){ const m=+b.dataset.gift; if(m>1) showAd('rew',()=>openGift(m)); else openGift(1); } else if(b.dataset.decor) buyDecor(b.dataset.decor); else if(b.dataset.useskin){ S.skin=b.dataset.useskin; SFX.pick(); evKey=''; renderBakery(); save(); } else if(b.dataset.skinad){ $('skin-gingerbread').click(); evKey=''; } }; if(window.BB_ART){ $('caneImg').src=BB_ART.xcandycane; $('evCaneImg').src=BB_ART.xcandycane; $('evFabImg').src=BB_ART.xtree; } $('goalChip').onclick=()=>openSheet('goals'); $('sheetClose').onclick=closeSheet; $('sheetBack').onclick=closeSheet; $('selClose').onclick=()=>{ sel=null; renderBakery(); }; document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&openPanel) closeSheet(); });
   $('mascotBtn').onclick=mascotOffer; $('mascotFab').onclick=mascotOffer;
@@ -1306,7 +1389,7 @@ const STAR_ICON='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.9 
 function setBuy(btn,label,c,st=0){ btn.innerHTML=`${label} ${COIN}${fmt(c)}`+(st?` ${STAR_ICON}${st}`:''); btn.disabled=S.coins<c||S.stars<st; needStars=Math.max(needStars,st>S.stars&&btn.id==='selBuy'?st-S.stars:0); }
 let needStars=0;
 function renderBakery(){
-  renderEventUI(); needStars=0; $('sel').hidden=!sel; $('mascotFab').hidden=!!sel;
+  renderCabinets(); renderEventUI(); needStars=0; $('sel').hidden=!sel; $('mascotFab').hidden=!!sel;
   const b=$('selBuy'), d=$('selDisc'); let c=null;
   if(sel){
   b.onclick=()=>{ if(sel==='expand') buyExpand(); else buySlot(sel); };
@@ -1345,8 +1428,8 @@ function renderStaff(){ if(openPanel!=='staff') return; const C=CH(); const rows
   const key=rows.join(''); if(key===staffKey) return; staffKey=key; $('staffList').innerHTML=key; }
 function renderChip(){ const gs=goals(), n=gs.filter(x=>x.cur>=x.need).length; $('goalChipName').textContent=THEME().name; $('goalChipTxt').textContent=(n===gs.length&&S.shop<SHOPS.length-1?'Goals done! Tap to move up':`Goals ${n} of ${gs.length}`)+` · ★${rating().toFixed(1)}`; $('goalChip').classList.toggle('ready',n===gs.length&&S.shop<SHOPS.length-1); }
 let openPanel=null, buildKey='';
-const PANEL_TITLE={build:'Build',goals:'Shop goals',staff:'Staff and tools',rewards:'Rewards',decor:'Block skins',event:'Christmas event'};
-function openSheet(name){ openPanel=name; buildKey=''; $('sheetTitle').textContent=PANEL_TITLE[name]; document.querySelectorAll('#sheet .panel').forEach(p=>p.hidden=p.dataset.panel!==name); $('sheet').hidden=false; $('sheetBack').hidden=false; SFX.pick(); renderBakery(); $('sheetClose').focus(); }
+const PANEL_TITLE={cabinets:'Display cabinets',build:'Build',goals:'Shop goals',staff:'Staff and tools',rewards:'Rewards',decor:'Block skins',event:'Christmas event'};
+function openSheet(name){ openPanel=name; buildKey=''; cabKey=''; $('sheetTitle').textContent=PANEL_TITLE[name]; document.querySelectorAll('#sheet .panel').forEach(p=>p.hidden=p.dataset.panel!==name); $('sheet').hidden=false; $('sheetBack').hidden=false; SFX.pick(); renderBakery(); $('sheetClose').focus(); }
 function closeSheet(){ openPanel=null; $('sheet').hidden=true; $('sheetBack').hidden=true; }
 function renderBuildList(){
   if(openPanel!=='build') return;
@@ -1843,6 +1926,6 @@ const awayAtBoot=Date.now()-S.lastSeen;
 buildBakery(); newRun(); layout(); renderBakery(); requestAnimationFrame(frame);
 pendingAway=awayAtBoot; if(!S.onboarded&&S.placedEver) S.onboarded=true; bootTitle();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{layout();shopLayout();});
-window.__bb={get MUS(){return MUS;},get cam(){return cam;},iso,setCamGoal:g=>{camGoal=g;},setTheme,mascotOffer,get NIGHT(){return NIGHT;},get grid(){return grid;},get tray(){return tray;},place,findGroups,get LV(){return LV;},startLevel,get S(){return S;},buySlot,buyExpand,newRun,get custs(){return custs;},graduate,goals,graduateModal,hireRole,applyChapter,rating,addRating,get crew(){return crew;},get dirty(){return dirty;},CH,renderGoals,renderStaff,storyModal,skipBuild};
+window.__bb={get MUS(){return MUS;},get cam(){return cam;},iso,setCamGoal:g=>{camGoal=g;},setTheme,mascotOffer,get NIGHT(){return NIGHT;},get grid(){return grid;},get tray(){return tray;},place,findGroups,switchShelf,get SHELVES(){return SHELVES;},get LV(){return LV;},startLevel,get S(){return S;},buySlot,buyExpand,newRun,get custs(){return custs;},graduate,goals,graduateModal,hireRole,applyChapter,rating,addRating,get crew(){return crew;},get dirty(){return dirty;},CH,renderGoals,renderStaff,storyModal,skipBuild};
 })();
 </script>
