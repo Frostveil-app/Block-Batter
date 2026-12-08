@@ -320,6 +320,23 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
 .station.cab .buy{grid-column:1/-1;flex-direction:row;justify-content:flex-end;flex-wrap:wrap}
 .station.cab .buy-btn{flex:0 0 auto}
 .lc-cab{padding:6px 10px;font-size:.85rem}
+
+/* compact Bake screen: small grandma, order beside her, slim level box, more room for the board */
+.app{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+#playView{padding:6px 6px 8px}
+#playView.stage{gap:5px}
+#playView .bun-row{gap:6px;min-height:44px}
+#playView .gma{width:44px;height:44px}
+#playView .bubble{display:none}
+.order-bar{flex:1;min-width:0;padding:0;min-height:0;justify-content:flex-start;gap:4px;flex-wrap:nowrap}
+.oc{font-size:.9rem;padding:1px 8px 1px 1px;gap:3px}
+.oc img{width:26px;height:26px}
+#playView .scores{min-width:0;padding:4px 10px;border-radius:12px;box-shadow:0 3px 0 #E2B27A,0 4px 10px rgba(40,20,10,.2)}
+#playView .scores .lbl{font-size:.56rem;letter-spacing:.06em}
+#playView .scores .val{font-size:1.1rem}
+#playView .scores .best{font-size:.75rem}
+#playView .scores .best.off{display:none}
+#playView .controls .ad-btn{padding-block:5px;font-size:.85rem}
 </style>
 
 <div class="title" id="title">
@@ -371,9 +388,8 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
         </g>
       </svg>
       <div class="bubble" id="bubble">Let's bake!</div>
-      <div class="scores"><div class="lbl" id="lvlLbl">Sweet level</div><div class="val" id="score">0</div><div class="best" id="best">Best 0</div></div>
+      <div class="order-bar" id="orderBar"></div><div class="scores"><div class="lbl" id="lvlLbl">Sweet level</div><div class="val" id="score">0</div><div class="best" id="best">Best 0</div></div>
     </div>
-    <div class="order-bar" id="orderBar"></div>
     <div class="board-wrap" id="boardWrap">
       <canvas id="board"></canvas>
       <div class="hint" id="hint" hidden>Drag a treat onto the board</div>
@@ -1016,7 +1032,7 @@ const isFull=()=>grid.every(r=>r.every(Boolean));
 const orderDone=()=>Object.values(LV.need).every(v=>v<=0);
 function remainingText(){ const left=Object.entries(LV.need).filter(([,v])=>v>0).map(([i,v])=>`${v} ${ITEMS[i].name}${v>1?'s':''}`); return left.length?`Still to bake: ${left.join(', ')}.`:'Order complete!'; }
 function orderChips(){ return Object.entries(LV.need).map(([i,v])=>`<span class="oc${v<=0?' done':''}"><img src="${itemImg(+i)}" alt="${ITEMS[i].name}"><b>${v>0?v:'&#10003;'}</b></span>`).join(''); }
-function renderOrder(){ if(!LV) return; const few=Object.keys(LV.need).length<=2; $('orderBar').innerHTML=(few?`<span class="ob-l">${CUSTOMERS[(LV.n-1)%CUSTOMERS.length]}</span>`:'')+orderChips(); }
+function renderOrder(){ if(!LV) return; $('orderBar').innerHTML=orderChips(); }
 function newRun(){ startLevel(curLevel()); }
 function startLevel(n){
   const def=levelDef(n); grid=newGrid();
@@ -1057,10 +1073,10 @@ function renderCabinets(){ if(openPanel!=='cabinets') return; const key=JSON.str
 const cv=$('board'), ctx=cv.getContext('2d'); let W=320,H=440,cell=36,BP=6,boardH=300,trayY=310,DPR=1;
 function layout(){
   const stage=$('playView'); if(stage.hidden) return;
-  const avW=stage.clientWidth, avH=stage.clientHeight-$('bunRow').offsetHeight-$('orderBar').offsetHeight-$('controls').offsetHeight-24;
-  const ratio=(ROWS+1.95)/(COLS+.3);
-  W=Math.max(240,Math.floor(Math.min(avW,440,avH/ratio)));
-  BP=Math.round(W*.03); cell=(W-2*BP)/COLS; boardH=ROWS*cell+2*BP; trayY=boardH+cell*.18; H=Math.ceil(boardH+cell*1.75);
+  const avW=stage.clientWidth, avH=stage.clientHeight-$('bunRow').offsetHeight-$('controls').offsetHeight-14;
+  const ratio=(ROWS+1.8)/(COLS+.25);
+  W=Math.max(240,Math.floor(Math.min(avW,560,avH/ratio)));
+  BP=Math.round(W*.025); cell=(W-2*BP)/COLS; boardH=ROWS*cell+2*BP; trayY=boardH+cell*.18; H=Math.ceil(boardH+cell*1.6);
   DPR=Math.min(window.devicePixelRatio||1,3); cv.width=W*DPR; cv.height=H*DPR; cv.style.width=W+'px'; cv.style.height=H+'px'; ctx.setTransform(DPR,0,0,DPR,0,0);
   const hint=$('hint'); hint.style.top=(boardH/2-12)+'px';
   fxResize();
@@ -1289,7 +1305,7 @@ function skipBuild(){ if(!S.building) return; showAd('rew',()=>{ S.building.unti
 function updateHud(){
   syncEvent(); renderEventUI();
   $('coinAmt').textContent=fmt(S.coins); const r=rate(); $('coinRate').textContent=`${fmtRate(r)} / sec`; $('shelfAmt').textContent=Math.floor(S.stars); const eb=$('emptyBanner'); if(eb){ eb.hidden=!(needStars>0); if(needStars>0) $('needTxt').textContent=`You need ${Math.ceil(needStars)} more star${Math.ceil(needStars)>1?'s':''} for this. Fill orders in the puzzle to earn them.`; }
-  $('score').textContent=LV?LV.n:curLevel(); $('lvlLbl').textContent=CAB().short+' level'; if(score>S.best) S.best=score; const bt=$('best'); bt.textContent=LV&&LV.timed?fmtClock(LV.left*1000):'No timer'; bt.classList.toggle('hurry',!!(LV&&LV.timed&&LV.left<15));
+  $('score').textContent=LV?LV.n:curLevel(); $('lvlLbl').textContent=CAB().short+' level'; if(score>S.best) S.best=score; const bt=$('best'); bt.textContent=LV&&LV.timed?fmtClock(LV.left*1000):'No timer'; bt.classList.toggle('hurry',!!(LV&&LV.timed&&LV.left<15)); bt.classList.toggle('off',!(LV&&LV.timed));
   $('rushChip').hidden=!rushOn(); if(rushOn()) $('rushChip').textContent=`Rush ${fmtTime(S.rushUntil-Date.now())}`;
   updateMascotUI();
   const affordable=anyAffordable(); $('tabDot').hidden=!affordable||!$('bakeryView').hidden;
