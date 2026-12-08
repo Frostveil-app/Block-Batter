@@ -290,7 +290,9 @@ textarea.code{width:100%;height:110px;border-radius:12px;border:1px solid var(--
 .oc{display:inline-flex;align-items:center;gap:4px;background:rgba(30,21,48,.78);color:#FFF4E8;border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:2px 10px 2px 2px;font-family:var(--font-display);font-size:1rem;font-variant-numeric:tabular-nums}
 .oc img{width:28px;height:28px;object-fit:contain}
 .oc.done{background:#1d5a43;border-color:#3DDC97;color:#C9FFE6}
-.lvl-card{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:rgba(14,9,24,.45);border-radius:18px}
+.lvl-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;z-index:5;background:rgba(14,9,24,.45);border-radius:18px;overflow-y:auto;overscroll-behavior:contain;padding:8px 0}
+.lvl-card .lc{margin:auto 0}
+@media (max-height:760px){.lc-tip{display:none}.lvl-card .lc{gap:7px;padding:12px}.lvl-card h3{font-size:1.1rem}.lc-timer small{font-size:.75rem}}
 .lvl-card[hidden]{display:none}
 .lvl-card .lc{background:#FFF8EE;color:#3B2550;border:2px solid #fff;border-radius:20px;padding:16px;width:min(90%,340px);display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 6px 0 #E2B27A,0 12px 30px rgba(0,0,0,.4)}
 .lc-k{font-size:.75rem;color:#D9822B;letter-spacing:.1em;text-transform:uppercase}
@@ -1029,9 +1031,10 @@ function startLevel(n){
 function showLevelCard(){
   const el=$('lvlCard'), d=LV.def, who=CUSTOMERS[(LV.n-1)%CUSTOMERS.length];
   el.innerHTML=`<div class="lc"><div class="lc-k">${CAB().name} &middot; Level ${LV.n}</div><h3>${who} would like</h3><div class="lc-order">${orderChips()}</div>
+    <button class="btn primary" id="lcGo">Start baking</button>
     <p class="lc-tip">Drop treats on the board. When the same treats touch, they pop and go into the order.</p>
     <button class="lc-timer" id="lcTimer" aria-pressed="${!!S.timerMode}"><span class="tog-dot"></span><span><b>Timer mode</b><br><small>${fmtClock(d.time*1000)} to finish. Earns 1.5&times; coins plus a bonus for time left.</small></span></button>
-    <button class="btn primary" id="lcGo">Start baking</button><div class="lc-cabs">${SHELVES.map(c=>`<button class="lc-cab${c.id===S.shelf?' on':''}" data-cab="${c.id}">${c.icon} ${c.short}</button>`).join('')}</div></div>`;
+    <div class="lc-cabs">${SHELVES.map(c=>`<button class="lc-cab${c.id===S.shelf?' on':''}" data-cab="${c.id}">${c.icon} ${c.short}</button>`).join('')}</div></div>`;
   el.querySelectorAll('[data-cab]').forEach(b=>b.onclick=()=>{ if(b.dataset.cab!==S.shelf) switchShelf(b.dataset.cab,true); });
   el.hidden=false;
   $('lcTimer').onclick=()=>{ S.timerMode=!S.timerMode; save(); $('lcTimer').setAttribute('aria-pressed',S.timerMode); LV.timed=S.timerMode; LV.left=LV.limit; SFX.pick(); updateHud(); };
