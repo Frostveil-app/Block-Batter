@@ -1,5 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Block & Batter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -21,7 +22,7 @@
   --plum:#FFF3E6; --plum-2:#FFFFFF; --plum-3:#F4E5D3; --cell:#F1E2CF; --line:#EAD5BE;
   --cream:#3B2550; --muted:#8A7299; --inv-bg:#3B2550; --inv-fg:#FFF4E8;
   --board:#F7E8D6; --board-cell:#EDDAC3; --board-line:#E3CCB1; --shadow:rgba(120,80,40,.16);
-  color-scheme:light;
+  color-scheme:light dark;
 }
 html{height:100%;box-sizing:border-box}
 *,*::before,*::after{box-sizing:border-box}
@@ -683,8 +684,8 @@ function openSettings(){
     <div class="set-row"><span class="lab">Vibration</span>${TOG('haptics',S.haptics!==false)}</div>
     <div class="set-row"><span class="lab">Notifications<small>A nudge when your bakery is full of coins (in the app)</small></span>${TOG('notif',S.notif!==false)}</div></div>
   <div class="set-h">Look</div>
-  <div class="seg" role="group" aria-label="Theme"><button class="btn" data-th="auto">Auto</button><button class="btn" data-th="light">Light</button><button class="btn" data-th="dark">Dark</button></div>
-  <p class="small" style="margin:0 2px">Auto switches by your local time: day from 6 am, evening from 6:30 pm.</p>
+  <div class="seg" role="group" aria-label="Theme"><button class="btn" data-th="light">Light</button><button class="btn" data-th="dark">Dark</button></div>
+  
   <div class="set-h">Account and saves</div><div class="set-box">
     ${a?`<div class="set-row"><span class="lab">Signed in as ${a.name}<small>Google Play Games. Last cloud save ${a.cloudAt?new Date(a.cloudAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'never'}</small></span></div>
     <button class="set-row" id="stCloudSave"><span class="lab">Save to cloud now</span><span class="go">›</span></button>
@@ -837,7 +838,7 @@ try { const raw = readSave(KEY)||readSave(KEY+'-bak'); if (raw) S = Object.assig
 if((S.v||0)<5){ const keep={theme:S.theme,music:S.music,muted:S.muted,haptics:S.haptics,notif:S.notif,acct:S.acct,onboarded:S.onboarded,under13:S.under13,npa:S.npa,skin:S.skin,skinAds:S.skinAds,stats:S.stats,best:S.best,runs:S.runs,placedEver:S.placedEver,seenPan:S.seenPan,evDecor:S.evDecor,ev:S.ev,evTest:S.evTest,evTestAt:S.evTestAt}; S=Object.assign(fresh(),keep); }
 S.levels = Object.assign({pin:0}, S.levels); S.built = S.built||{}; S.outlets=S.outlets||[]; S.ratings=S.ratings||[]; applyChapter(); S.helpers = Math.max(CH().bakers.start, S.helpers||1);
 if (S.daily.date !== today()) S.daily = {date:today(),rush:0,disc:0,restock:0,mascot:0};
-S.daily.mascot = S.daily.mascot||0; S.mascotUntil = S.mascotUntil||0; S.theme = S.theme||'auto';
+S.daily.mascot = S.daily.mascot||0; S.mascotUntil = S.mascotUntil||0; S.theme = S.theme==='dark'?'dark':'light';
 if (S.stars == null) S.stars = 3; if (!Object.keys(S.built).length) S.built = {oven1:1}; S.daily.restock = S.daily.restock||0;
 let bakT=0; function save(){ S.lastSeen = Date.now(); S.v=SAVE_V; try { const j=JSON.stringify(S); localStorage.setItem(KEY, j); if(Date.now()-bakT>60000){ bakT=Date.now(); localStorage.setItem(KEY+'-bak', j); } } catch(e) {} }
 
@@ -1938,7 +1939,7 @@ function applyTheme(){
   if(!$('bakeryView').hidden) renderBakery();
 }
 function setTheme(th,say){ S.theme=th; save(); applyTheme(); if(say) toast('Theme: '+TH_NAME[th]); }
-$('themeBtn').onclick=()=>{ const order=['auto','light','dark']; setTheme(order[(order.indexOf(S.theme)+1)%3],true); };
+$('themeBtn').onclick=()=>{ setTheme(S.theme==='dark'?'light':'dark',true); };
 if(MQ){ const f=()=>{ if(S.theme==='auto') applyTheme(); }; MQ.addEventListener?MQ.addEventListener('change',f):MQ.addListener&&MQ.addListener(f); }
 if(window.BB_ART&&BB_ART.mascot){ $('mascotFabImg').src=BB_ART.mascot; $('mascotThumb').src=BB_ART.mascot; }
 applyTheme();
