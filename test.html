@@ -878,11 +878,13 @@ const SWEET=[
   {id:'cheesecake',name:'blueberry cheesecake',art:'blueberry cheesecake',ci:4},
   {id:'chococake',name:'chocolate cake',art:'chocolate cake',ci:0},
   {id:'meringue',name:'rainbow meringue',art:'meringue',ci:3},
-  {id:'pancakes',name:'pancake stack',art:'pancakes',ci:1},
-  {id:'macaron',name:'macaron',art:'macaron',ci:2},
-  {id:'lemon',name:'lemon cupcake',art:'lemon cupcake',ci:5},
+  {id:'pancakes',name:'pancake stack',art:'pancakes',ci:1,hold:true},
+  {id:'macaron',name:'macaron',art:'macaron',ci:2,hold:true},
+  {id:'lemon',name:'lemon cupcake',art:'lemon cupcake',ci:5,hold:true},
   {id:'pretzel',name:'pretzel',art:'pretzel',ci:1},
   {id:'gingerbread',name:'gingerbread house',art:'ginger biscuit',ci:1}];
+/* treats marked hold:true stay out of the levels until all their tiles (single, wide, tall) are made */
+const AVAIL=SWEET.filter(t=>!t.hold).map(t=>t.id);
 /* savoury and ice cream use stand-in tiles (emoji on a coloured block) until their art is ready; add art:'<name>' to use real tiles */
 const SAVOURY=[
   {id:'burger',name:'burger',emoji:'\u{1F354}',bg:'#F2A65A',ci:1},
@@ -944,18 +946,18 @@ const LEVELS=[
   {pool:['strawberry','doughnut','cookie','applepie'],order:{cookie:8,applepie:6},start:4,time:120},
   {pool:['strawberry','doughnut','cheesecake','applepie'],order:{strawberry:8,cheesecake:8},start:5,time:150},
   {pool:['doughnut','cookie','chococake','meringue','applepie'],order:{chococake:10,meringue:8},start:5,time:150},
-  {pool:['strawberry','pancakes','macaron','cookie','doughnut'],order:{pancakes:10,macaron:10},start:6,time:180},
-  {pool:['lemon','pretzel','applepie','cheesecake','strawberry'],order:{lemon:10,pretzel:8,applepie:6},start:6,time:180},
+  {pool:['strawberry','pancakes','macaron','cookie','doughnut'],order:{chococake:10,applepie:10},start:6,time:180},
+  {pool:['lemon','pretzel','applepie','cheesecake','strawberry'],order:{doughnut:10,pretzel:8,applepie:6},start:6,time:180},
   {pool:['gingerbread','meringue','chococake','doughnut','macaron'],order:{gingerbread:12,meringue:10},start:6,time:180},
-  {pool:['strawberry','cookie','pancakes','lemon','cheesecake','pretzel'],order:{strawberry:10,cookie:10,lemon:8},start:7,time:210},
-  {pool:['applepie','doughnut','macaron','gingerbread','chococake','meringue'],order:{applepie:12,macaron:10,gingerbread:8},start:7,time:210},
-  {pool:['pancakes','pretzel','cheesecake','lemon','strawberry','doughnut'],order:{pancakes:12,pretzel:12,cheesecake:12},start:7,time:240}];
+  {pool:['strawberry','cookie','pancakes','lemon','cheesecake','pretzel'],order:{strawberry:10,cookie:10,cheesecake:8},start:7,time:210},
+  {pool:['applepie','doughnut','macaron','gingerbread','chococake','meringue'],order:{applepie:12,doughnut:10,gingerbread:8},start:7,time:210},
+  {pool:['pancakes','pretzel','cheesecake','lemon','strawberry','doughnut'],order:{meringue:12,pretzel:12,cheesecake:12},start:7,time:240}];
 const CUSTOMERS=['Mrs Peach','Tom from next door','The school bake sale','Grandpa Joe','Lily','The book club','Chef Marco','Aunt Rosie','The office party','Mr Crumb','The football team','Nana Bea'];
 function baseDef(n){
-  if(n<=LEVELS.length) return LEVELS[n-1];
+  if(n<=LEVELS.length) return {...LEVELS[n-1],pool:AVAIL.slice()};
   let sd=n*7919+13; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const ids=SWEET.map(t=>t.id); for(let i=ids.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
-  const pool=ids.slice(0,6), c=Math.min(20,8+Math.floor(n/2)), order={}; pool.slice(0,3).forEach(id=>order[id]=c);
+  const ids=AVAIL.slice(); for(let i=ids.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+  const pool=AVAIL.slice(), c=Math.min(20,8+Math.floor(n/2)), order={}; pool.slice(0,3).forEach(id=>order[id]=c);
   return {pool,order,start:7,time:Math.min(300,200+n*4)};
 }
 function levelDef(n){
@@ -1929,6 +1931,6 @@ const awayAtBoot=Date.now()-S.lastSeen;
 buildBakery(); newRun(); layout(); renderBakery(); requestAnimationFrame(frame);
 pendingAway=awayAtBoot; if(!S.onboarded&&S.placedEver) S.onboarded=true; bootTitle();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{layout();shopLayout();});
-window.__bb={get MUS(){return MUS;},get cam(){return cam;},iso,setCamGoal:g=>{camGoal=g;},setTheme,mascotOffer,get NIGHT(){return NIGHT;},get grid(){return grid;},get tray(){return tray;},place,findGroups,switchShelf,get SHELVES(){return SHELVES;},get LV(){return LV;},startLevel,get S(){return S;},buySlot,buyExpand,newRun,get custs(){return custs;},graduate,goals,graduateModal,hireRole,applyChapter,rating,addRating,get crew(){return crew;},get dirty(){return dirty;},CH,renderGoals,renderStaff,storyModal,skipBuild};
+window.__bb={get MUS(){return MUS;},get cam(){return cam;},iso,setCamGoal:g=>{camGoal=g;},setTheme,mascotOffer,get NIGHT(){return NIGHT;},get grid(){return grid;},get tray(){return tray;},place,findGroups,switchShelf,get SHELVES(){return SHELVES;},get busy(){return busy;},get LV(){return LV;},startLevel,get S(){return S;},buySlot,buyExpand,newRun,get custs(){return custs;},graduate,goals,graduateModal,hireRole,applyChapter,rating,addRating,get crew(){return crew;},get dirty(){return dirty;},CH,renderGoals,renderStaff,storyModal,skipBuild};
 })();
 </script>
